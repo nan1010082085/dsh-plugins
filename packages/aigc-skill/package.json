@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-aigc-skill",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "DSH plugin: AIGC 漫剧创作技能套件（18 skills + shared 规则词典 + tools 机器闸门）的只读文档与状态面板",
   "type": "module",
   "main": "lib/index.js",
