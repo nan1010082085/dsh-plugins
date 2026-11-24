@@ -16,8 +16,8 @@ DSH 插件：**AIGC 漫剧创作技能套件**的分发载体。将 [aigc-suite-
 ## 功能
 
 - **技能文档浏览**：按流水线链路（剧本 → 素材 → 分镜 → 执行 → 质检 → 风格）分组展示 18 个 skill，点击查看 SKILL.md 全文
-- **机器闸门状态**：`tools/` 下 pre_gen_gate（五道硬闸预检）、credit_gate（花钱门）、brand_scan（广告闸）等门禁脚本可用性一览
-- **规则词典**：`shared/` 15 份规则文档（硬闸、运镜词典、提示词公式、风格库等）
+- **机器闸门状态**：`tools/` 下 prompt_selfcheck（出片锁版机检硬停：≥1000 字 + 六类写作锚，exit≠0 禁止报价/跑）、pre_gen_gate（五闸预检，G5 本地项目源）、credit_gate（花钱门）、brand_scan（广告闸）等门禁脚本可用性一览
+- **规则词典**：`shared/` 23 份规则文档，含 `skill-load.md`（强制直载 SKILL.md，禁记忆/lessons 顶替）、`red-lines.md`（命令式红线，机检退出码为唯一停机条件）、`lessons-archive.md`（历史教训归档，仅 FAIL 后查），以及硬闸、运镜词典、提示词公式、风格库等
 - **默认风格配置**：一部剧锁定 1 种风格 skill（style-*），配置走 API 持久化
 
 ## 安装
