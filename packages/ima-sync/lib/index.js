@@ -171,9 +171,7 @@ function getWorkKbIdForProject(project, cfg, kbNameMap) {
   // 优先使用项目级别的知识库映射
   if (cfg.projectKnowledgeBases && cfg.projectKnowledgeBases[project]) {
     const val = cfg.projectKnowledgeBases[project];
-    // 如果是 ID（纯数字或包含特殊字符），直接返回
-    if (/^\d+$/.test(val) || val.includes("-")) return val;
-    // 否则按名称查找
+    // 名称优先命中映射（支持 "Work-Wiki" 这类含 - 的名称）；未命中视为 ID 原样返回（含 ima_kb_XXXXXXXX 新格式）
     return kbNameMap[val] || val;
   }
   // 否则使用全局配置（优先使用 workKbName）
@@ -303,8 +301,39 @@ async function findTodayNote(prefix, todayStartMs, creds) {
   return "";
 }
 
+/** 挂入知识库；knowledge_base_id 失效/改版时按名称刷新解析并重试一次。失败只记日志（笔记已创建，挂库不致命）。
+ *  2026-11-26 修复：原实现是空 catch，挂库失败被静默吞掉（IMA ID 改版后丢挂库 5 周无人察觉的同类隐患）。 */
+async function addKnowledgeWithRetry({ creds, dailyTitle, kbId, noteId, resolveFreshKbId }) {
+  const call = (id) => callIma("openapi/wiki/v1/add_knowledge", {
+    media_type: 11,
+    title: dailyTitle,
+    knowledge_base_id: id,
+    note_info: { content_id: noteId },
+  }, creds);
+  try {
+    await call(kbId);
+    return true;
+  } catch (err) {
+    if (/knowledge_base_id/i.test(err.message || "") && typeof resolveFreshKbId === "function") {
+      try {
+        const fresh = await resolveFreshKbId();
+        if (fresh && fresh !== kbId) {
+          await call(fresh);
+          console.warn(`[ima-sync] 知识库 ID 过期，按名称解析到新 ID 重试成功：${dailyTitle} -> ${fresh}`);
+          return true;
+        }
+      } catch (retryErr) {
+        console.warn(`[ima-sync] 挂入知识库重试仍失败（笔记已创建，仅未入库）：${retryErr.message} | title=${dailyTitle} note_id=${noteId}`);
+        return false;
+      }
+    }
+    console.warn(`[ima-sync] 挂入知识库失败（笔记已创建，仅未入库）：${err.message} | title=${dailyTitle} note_id=${noteId}`);
+    return false;
+  }
+}
+
 /** 直接 API 上传：找/建每日笔记 -> 追加或创建 -> 关联 Work 知识库。 */
-async function uploadDirect({ creds, project, task, summary, detail, cacheDir, workKbId, projectKnowledgeBases, date, mode }) {
+async function uploadDirect({ creds, project, task, summary, detail, cacheDir, workKbId, projectKnowledgeBases, date, mode, resolveFreshKbId }) {
   const isDaily = mode === "daily";
   const dailyTitle = isDaily ? date : `[${project}] ${date}`;
   const searchPrefix = isDaily ? date : `[${project}]`;
@@ -360,16 +389,7 @@ async function uploadDirect({ creds, project, task, summary, detail, cacheDir, w
   // 使用项目级别的知识库 ID（daily 模式用全局 workKbId）
   const projectWorkKbId = isDaily ? workKbId : getWorkKbIdForProject(project, { projectKnowledgeBases, workKbId });
   if (projectWorkKbId) {
-    try {
-      await callIma("openapi/wiki/v1/add_knowledge", {
-        media_type: 11,
-        title: dailyTitle,
-        knowledge_base_id: projectWorkKbId,
-        note_info: { content_id: newId },
-      }, creds);
-    } catch (err) {
-      /* 知识库关联失败不致命，笔记已创建 */
-    }
+    await addKnowledgeWithRetry({ creds, dailyTitle, kbId: projectWorkKbId, noteId: newId, resolveFreshKbId });
   }
   return { noteId: newId, created: true, via: "api" };
 }
@@ -516,6 +536,12 @@ function apply(ctx, config) {
       // 等待知识库映射加载完成
       await kbNameMapReady;
       const workKbId = getWorkKbIdForProject(project, liveCfg, kbNameMap);
+      // ID 失效兜底：按名称重新解析最新知识库 ID（2026-11-26 防 IMA ID 轮换/改版再丢挂库）
+      const resolveFreshKbId = async () => {
+        kbNameMap = await fetchKnowledgeBaseMap(creds);
+        log(`已刷新知识库映射：${Object.keys(kbNameMap).length} 个`);
+        return getWorkKbIdForProject(project, liveCfg, kbNameMap);
+      };
       const res = await uploadDirect({
         creds,
         project,
@@ -527,6 +553,7 @@ function apply(ctx, config) {
         projectKnowledgeBases: liveCfg.projectKnowledgeBases,
         date,
         mode: liveCfg.mode,
+        resolveFreshKbId,
       });
       log(`已上传（API）→ ${project}：${oneLine(record.task)} note_id=${res.noteId}`);
       return res;
