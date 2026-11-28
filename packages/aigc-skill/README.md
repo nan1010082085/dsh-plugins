@@ -1,61 +1,38 @@
 # dsh-plugin-aigc-skill
 
-DSH 插件：**AIGC 漫剧创作技能套件**的分发载体。将 [aigc-suite-skills](https://github.com/nan1010082085/aigc-suite-skills) 的 20 个 skill、shared 规则词典与 tools 机器闸门原样打入 npm 包，在 DSH 设置面板中提供技能文档浏览、机器闸门状态与默认风格配置。
+**在 DeepSeek Harness（DSH）Web 里查阅 AIGC 漫剧创作技能和设置默认风格。** 安装后，打开「设置 → AIGC 技能」查看技能说明和随包提供的预检工具。
 
-## 边界（与其他分发渠道互不影响）
+## AIGC Skill 套件介绍
 
-| | Claude Code 安装 | WorkBuddy 专家团 | **本插件** |
-|---|---|---|---|
-| 载体 | git 仓库 + symlink | `~/.workbuddy/` 专家包 | npm 包（自带技能副本） |
-| 技能文件落点 | `~/.claude/skills/` | 专家包内部 | **包内路径，只读** |
+AIGC Skill 是面向漫剧、短剧和口播视频的创作套件。20 个技能包括 10 个工作流技能和 10 个风格技能。可以从小说、想法或已有剧本开始，也可以把已验收的镜头直接交给整集剪辑。
 
-- **不写 `~/.claude/skills`**、不建任何 symlink：装没装本插件对 Claude Code 零影响
-- **不读不写 `~/.workbuddy/`**：不影响 WorkBuddy 专家团与 marketplace.json
-- **一次性取材**：技能内容由 `scripts/sync-skills.sh` 从源仓库拷入，此后与源仓库互不绑定、独立版本演进
+- **剧本**把小说或一句话想法改写成分集剧本，附人物小传和视觉化标注。
+- **素材**制作人物七格设定卡与挂卡表情板、无人场景和关键道具。按项目登记资产版本，供分镜挂载。
+- **分镜与出片**编写锁版镜头指令，核对素材和人物状态。预检通过并获得本批批准后，由项目选定的生成后端出片。
+- **剪辑与审片**把验收镜头按剪辑表合成整集，配字幕与音轨。输出 MP4、渲染报告和本地审片页。
+- **风格**覆盖写实摄影、半写实 CG、日漫、韩系彩漫等十种选项。按题材确定本剧风格，并在素材和分镜中统一沿用。
 
-## 功能
+例如，已有剧本并准备做人物资产时，先读 `character-studio`，根据小传的外貌描述写七格设定卡指令。逐格验收后锁定角色参考图，再用它生成表情板。
 
-- **技能文档浏览**：按流水线链路（剧本 → 素材 → 分镜 → 质检 → 执行 → 整集剪辑，另有风格组）分组展示 20 个 skill，点击查看 SKILL.md 全文
-- **机器闸门状态**：`tools/` 下 prompt_selfcheck（出片锁版机检硬停：≥1000 字 + 六类写作锚，exit≠0 禁止报价/跑）、pre_gen_gate（五闸预检，G5 本地项目源）、credit_gate（花钱门）、brand_scan（广告闸）等门禁脚本可用性一览
-- **规则词典**：`shared/` 共享规则文档，含 `skill-load.md`（强制直载 SKILL.md，禁记忆/lessons 顶替）、`red-lines.md`（命令式红线，机检退出码为唯一停机条件）、`lessons-archive.md`（历史教训归档，仅 FAIL 后查），以及硬闸、运镜词典、提示词公式、风格库等
-- **默认风格配置**：一部剧锁定 1 种风格 skill（style-*），配置走 API 持久化
+[套件源码与人物设定卡实测](https://github.com/nan1010082085/aigc-suite-skills) · [调用图、素材验收与时序图](https://github.com/nan1010082085/aigc-suite-skills/blob/main/docs/flow-map.md)
 
-## 整集剪辑
+## 安装并打开面板
 
-随包提供 `episode-editor`、剪辑 CLI 与 FFmpeg 渲染脚本。使用时需要宿主的 Python 3.10+ 和 FFmpeg/ffprobe 6.1+。[源仓库流程与时序图](https://github.com/nan1010082085/aigc-suite-skills/blob/main/docs/flow-map.md)
-
-## 安装
+确认终端已安装 DSH，在 `web` profile 添加插件，然后启动 DSH Web。
 
 ```bash
-dsh plugin --profile web add github:nan1010082085/dsh-plugin-aigc-skill
-# 或 npm 安装
 dsh plugin --profile web add dsh-plugin-aigc-skill
-dsh web   # 验证无报错
+dsh web
 ```
 
-## API（仅本机回环访问）
+在 DSH Web 打开 **设置 → AIGC 技能**（英文界面显示 **Settings → AIGC Skills**）。
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | `/api/dsh-aigc-skill/overview` | 技能清单（按链路分组）+ 闸门状态 + shared 文件列表 |
-| GET | `/api/dsh-aigc-skill/skill?name=<dir>` | 单个 skill 的 SKILL.md 全文与 references 清单 |
-| GET | `/api/dsh-aigc-skill/file?path=<skills\|shared\|tools>/...` | 包内文件内容（白名单目录，拒绝路径穿越） |
-| GET/POST | `/api/dsh-aigc-skill/config` | 配置读写（`~/.config/aigc-skill/dsh-config.json`） |
+## 在面板里能做什么
 
-## 技能内容更新
+1. 在「技能文档」选择条目，查看随包提供的 `SKILL.md` 全文，例如 `character-studio` 的人物设定卡流程或 `episode-editor` 的整集剪辑流程。
+2. 在「机器闸门」确认指令自检、逐镜对账、品牌检查等脚本是否随包安装，并查看「规则词典」的文件清单。实际预检按技能说明在项目侧执行。
+3. 在「默认风格 skill」选定常用风格并保存。留空表示未指定默认风格。
 
-技能内容随包版本固定。需要更新时（一次性取材，非同步机制）：
+插件界面提供浏览和设置。出图与出视频由项目选定的生成后端执行。整集剪辑使用包内 `tools/episode_edit.py`，需要宿主安装 Python 3.10+ 和 FFmpeg/ffprobe 6.1+。
 
-```bash
-./scripts/sync-skills.sh                 # 默认源 ~/work/aigc-suite-skills
-AIGC_SUITE_SRC=/path/to/src ./scripts/sync-skills.sh
-```
-
-然后按 DSH 发布流程 bump version 并重新发布。
-
-## 开发
-
-```bash
-# 修改 lib/index.js（服务端）/ lib/client.js（客户端）后走发布流程：
-./scripts/publish.sh aigc-skill --patch   # 在 dsh-plugins monorepo 根目录执行
-```
+[剪辑项目示例](https://github.com/nan1010082085/aigc-suite-skills/blob/main/skills/episode-editor/references/edit-project.md) · [插件问题反馈](https://github.com/nan1010082085/dsh-plugin-aigc-skill/issues)
