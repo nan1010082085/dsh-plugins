@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """出图/出视频五道硬闸（2026-10-19 用户令）。任一 FAIL 拒绝生成。
 G1 分镜细节：每镜≥1000字（2026-11-24）；多人镜逐人（格位/外貌/动作/台词四要素）；语境关键词命中（按剧目配置）
-G2 素材关联：每镜露脸角色全部挂资产（card必有），场景必挂；溢出须登记
+G2 素材关联：角色/场景挂资产，溢出须登记；逐镜核验人物小传引用
 G3 剧情核验：看点/钩子/名场面在镜内有落点；每镜过小说事实抽查（关键词命中）
 G4 场景纯净：引用的场景节点必须是无人空镜（registry 校验，白名单按剧目配置）
 G5 本地项目源：矩阵须声明本地项目来源（source 含 local / project / build_matrix）；锁版路径字段若存在则文件须可读
@@ -11,6 +11,11 @@ G5 本地项目源：矩阵须声明本地项目来源（source 含 local / proj
 默认读 CWD 下 ./pre_gen_gate_config.json（模板见 tools/pre_gen_gate_config.example.json）。
 """
 import argparse, json, re, sys, glob, os
+from pathlib import Path
+
+# Python -I 不把脚本目录加入模块搜索路径。
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bio_refs
 
 # 实质落点证据表（2026-10-19 协调者红线：看点/钩子/格位在镜内有实质落点但字面词不匹配的，
 # 附镜内原句当作过闸证据，禁止为塞关键词改写剧本）。quote 必须逐字出现在对应镜 full_text 才生效。
@@ -49,6 +54,10 @@ def load_config(path):
         sys.exit(f'剧目配置 {path} 缺字段: {", ".join(missing)}（对照 tools/pre_gen_gate_config.example.json）')
     return cfg
 
+def is_scene_ref(ref):
+    return ref.startswith(('scene_', 'LOC-'))
+
+
 def main():
     p = argparse.ArgumentParser(description='五道硬闸预检（剧目配置外置）')
     p.add_argument('episode_matrix')
@@ -56,9 +65,12 @@ def main():
     p.add_argument('novel_glob')
     p.add_argument('--config', default=DEFAULT_CONFIG_PATH,
                    help='剧目配置 JSON（默认 ./pre_gen_gate_config.json）')
+    p.add_argument('--project-root', type=Path,
+                   help='人物卡与交付注记所在项目根目录（默认配置文件所在目录）')
     args = p.parse_args()
     mx_path, script_path, novel_glob = args.episode_matrix, args.episode_script, args.novel_glob
     cfg = load_config(args.config)
+    project_root = args.project_root or Path(args.config).resolve().parent
     PURE_SCENE_OK = set(cfg['pure_scene_ok'])
     CONTEXT_KEYWORDS = list(cfg['context_keywords'])
     SHORT_FORM = dict(cfg['cast_short_forms'])
@@ -118,7 +130,12 @@ def main():
             fails.append(f'G1: [{sid}] 叙事 {len(body)}字<1000（须含调度/机位/运镜/动作/声音/对话）')
         if not any(kw in full for kw in CONTEXT_KEYWORDS):
             fails.append(f'G1: [{sid}] 缺题材语境（{"/".join(CONTEXT_KEYWORDS)}）')
-        chars = s.get('chars_in_shot', [])
+        try:
+            expected = bio_refs.shot_characters(s, mx['cast'])
+        except ValueError as exc:
+            fails.append(f'G2: [{sid}] {exc}')
+            expected = None
+        chars = s['chars_in_shot'] if expected is not None else []
         if len(chars) >= 2:
             for c in chars:
                 forms = [c] + SHORT_FORM.get(c, [])
@@ -144,6 +161,11 @@ def main():
                 else:
                     fails.append(f'G1: [{sid}] 多人镜台词不足2句（须逐人开口）')
         # G2 素材
+        if expected is not None:
+            fails.extend(f'G2: [{sid}] {problem}' for problem in
+                         bio_refs.check(project_root, sid, expected_characters=expected))
+        if bio_refs.REF_PREFIX in full:
+            fails.append(f'G2: [{sid}] 小传引用只能写进交付注记，不能混入提示词正文')
         overflow = set(s.get('capacity_overflow', []))
         for c in chars:
             ck = next((x for x in mx['cast'] if x['name']==c), None)
@@ -152,13 +174,13 @@ def main():
             aks = (ck or {}).get('asset_keys', {})
             if not any(aks.get(r) in s['refs'] for r in ('card','expr','ref')):
                 fails.append(f'G2: [{sid}] 「{c}」未挂任何人物素材')
-        if not any(r.startswith('scene_') for r in s['refs']) and '闪回' not in full and not s.get('scene_via_layout_text'):
+        if not any(is_scene_ref(r) for r in s['refs']) and '闪回' not in full and not s.get('scene_via_layout_text'):
             fails.append(f'G2: [{sid}] 无场景素材')
         if s.get('scene_via_layout_text'):
             print(f'  [G2豁免] [{sid}] 九卡满额，房间场景由布局段文字承载（scene_via_layout_text）')
         # G4 场景纯净
         for r in s['refs']:
-            if r.startswith('scene_'):
+            if is_scene_ref(r):
                 title = mx['nodes'].get(r, {}).get('title', '')
                 if title and title not in PURE_SCENE_OK:
                     fails.append(f'G4: [{sid}] 场景「{title}」不在纯净空镜白名单')

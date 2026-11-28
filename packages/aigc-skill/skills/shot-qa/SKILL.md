@@ -23,7 +23,7 @@ python3 tools/prompt_selfcheck.py --mode video --duration <秒> <锁版>
 
 ## 流程（顺序不可换）
 
-1. **机检硬停**：`prompt_selfcheck`（①≥1000 中文字、⑧机位运镜锚、违禁词、对时…）+ 需要时 `pre_gen_gate` / `shot_gate` / `brand_scan`
+1. **机检硬停**。出片用 `prompt_selfcheck` 检查正文，再用 `shot_gate --matrix <逐镜矩阵>` 核验挂载及小传注记。按需运行 `pre_gen_gate` 批检和 `brand_scan`。人物或道具出图的 `prompt_selfcheck` 参数见 `shared/character-bio-card.md` §五。
 2. **对账**：生成调用文本 ↔ 本地锁版 SHA 一致（零压缩）
 3. **报价**（仅上一步全过）→ **用户批本批账单** → **run** → **验真**（只认提交后新产物）
 4. 输出检查报告（字段见 `shared/output-formats.md` §4）

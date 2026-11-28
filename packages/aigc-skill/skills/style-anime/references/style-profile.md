@@ -1,6 +1,6 @@
 # style-anime 风格档案（日漫 / 二次元）
 
-> 依据：`docs/superpowers/reports/2026-10-27-prompt-optimization-research.md` §4-2、§3 + `shared/style-library.md` §二。未查证处标【推测】。
+> 依据：`docs/_local/superpowers/reports/2026-10-27-prompt-optimization-research.md` §4-2、§3 + `shared/style-library.md` §二。未查证处标【推测】。
 
 ## 风格定位
 

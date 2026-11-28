@@ -2,7 +2,7 @@
 
 ## 插件概述
 
-AIGC 漫剧创作技能套件（aigc-suite-skills）的 DSH 分发载体：18 个 skill + shared 规则词典 + tools 机器闸门随包分发，设置面板提供技能文档浏览、闸门状态与默认风格配置。
+AIGC 漫剧创作技能套件（aigc-suite-skills）的 DSH 分发载体：20 个 skill + shared 规则词典 + tools 机器闸门随包分发，设置面板提供技能文档浏览、闸门状态与默认风格配置。
 
 ## 边界（强制，用户 2026-11-07 口径）
 

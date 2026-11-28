@@ -59,7 +59,7 @@ npm publish                        # 2. 再发布到 npm
 | ima-sync | dsh-plugin-ima-sync | github:nan1010082085/dsh-plugin-ima-sync | IMA 上传 |
 | chat-sync | dsh-chat-sync | github:nan1010082085/dsh-chat-sync | 对话同步 |
 | mcp-sync | dsh-mcp-sync | github:nan1010082085/dsh-mcp-sync | MCP 同步 |
-| aigc-skill | dsh-plugin-aigc-skill | github:nan1010082085/dsh-plugin-aigc-skill | AIGC 漫剧技能套件（skills/shared/tools 随包分发）｜npm 0.4.1 |
+| aigc-skill | dsh-plugin-aigc-skill | github:nan1010082085/dsh-plugin-aigc-skill | AIGC 漫剧技能套件（skills/shared/tools 随包分发）｜npm 0.5.0 |
 
 ### 安装方式
 

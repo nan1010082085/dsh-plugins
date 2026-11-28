@@ -59,7 +59,7 @@
 ### 9c. 把某一 CLI / 厂商 API 写成 skill 本体（2026-11-24）
 
 - **教训**：在 character/scene/prop/hard-gates/shot-qa 写死「默认 dreamina-canvas」「火山方舟 watermark=false≤300」「即梦≤500」「直调某 CLI」——方法论被出口方言污染；测 skill 时易误走平台模板、跳过七格设定卡。
-- **解法**：skill = 创作方法；闸 = 报价提示 + 用户批；CLI = `shared/backends.md` 可插拔出口。厂商参数下沉为「适配附录」。严格过 skill 的验证计划留本机 `docs/plans/`（不上公开仓）。
+- **解法**：skill = 创作方法；闸 = 报价提示 + 用户批；CLI = `shared/backends.md` 可插拔出口。厂商参数下沉为「适配附录」。严格过 skill 的验证计划留本机 `docs/_local/plans/`（不上公开仓）。
 
 ### 9f. 设定卡指令必须对齐 §1.1 完整骨架（2026-11-24）
 

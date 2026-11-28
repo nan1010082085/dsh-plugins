@@ -22,7 +22,7 @@
 | **SiliconFlow（pyflow.icu 平台）** | SiliconFlow REST（`api.siliconflow.cn/v1`，Bearer key 经平台 .env 注入，不入库） | 中文 prompt 一梯队；`images/generations`（model/prompt/image_size/batch_size → images[].url）；实测模型：图像 **Qwen/Qwen-Image**（中文最强）、Qwen-Image-Edit（参考图编辑）、Tongyi-MAI/Z-Image-Turbo（快）、Kwai-Kolors/Kolors；视频 **Wan-AI/Wan2.2-T2V-A14B / I2V-A14B** | Qwen-Image-Edit 走参考图编辑语义 | Qwen 系正向改写 | 图片 URL 时效 24h，落地即下载入库 |
 | **SD / ComfyUI** | 本地 ComfyUI 工作流 | 提示词自由度高，无硬长度 | ControlNet/IP-Adapter 语义 | 真负面词表 | 本地产物 |
 
-**一致性参数语义（2026-10-27 调研修正）**：`--seed` 只用于 A/B 测试与构图复现，**不锁人物**（MJ 官方明言）；人物锁定各后端不同——MJ 用 `--cref/--cw 75-85`（不保服装，服装正文写全）+`--sref` 锁风格；SD/Flux 用 IP-Adapter/PuLID/InstantID/LoRA；即梦/多图模型用「每图职责分工」参考图。画质词同理分平台（Booru 系 masterpiece 有效、SDXL 写实换相机词、Flux/MJ/GPT/即梦删掉），详见本机调研归档（`docs/superpowers/reports/`，不上公开仓）。
+**一致性参数语义（2026-10-27 调研修正）**：`--seed` 只用于 A/B 测试与构图复现，**不锁人物**（MJ 官方明言）；人物锁定各后端不同——MJ 用 `--cref/--cw 75-85`（不保服装，服装正文写全）+`--sref` 锁风格；SD/Flux 用 IP-Adapter/PuLID/InstantID/LoRA；即梦/多图模型用「每图职责分工」参考图。画质词同理分平台（Booru 系 masterpiece 有效、SDXL 写实换相机词、Flux/MJ/GPT/即梦删掉），详见本机调研归档（`docs/_local/superpowers/reports/`，不上公开仓）。
 
 （量级数字是起点不是枷锁——各后端版本迭代后按其官方文档校准，校准结论写回本表。）
 

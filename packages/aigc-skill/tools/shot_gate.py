@@ -12,7 +12,8 @@
 
   # 2) 出片前过闸（任一 FAIL 拒绝生成；付费 confirm/run 前必过）
   python3 -I tools/shot_gate.py --config <proj>/gen_gate.config.json \\
-      --shot 001-1 --prompt-file pkg/prompt.txt --ref-ids <id1,id2,...> [--status 生成中]
+      --shot 001-1 --matrix <proj>/EP001_matrix.json --prompt-file pkg/prompt.txt \
+      --ref-ids <id1,id2,...> [--status 生成中]
 
   # 3) 从本地镜块逐字导出锁版 prompt
   python3 -I tools/shot_gate.py --config <proj>/gen_gate.config.json \\
@@ -21,14 +22,23 @@
 闸门（对应出片五律｜本地默认）:
   G-PARITY   ⑤本地镜块为真相源；--notion 时额外校验外部内容列 SHA
   G-VERBATIM ①prompt ↔ 镜块四段式逐字节一致（唯一机械处理=换行归一化）——禁压缩/改写/自创
-  G-REFBIND  ③④@锁名→注册表→ref 资源 ID 三者逐个对应
+  G-REFBIND  ③④@锁名→注册表→ref 资源 ID 三者逐个对应，逐人核验小传注记
   G-MODEL    ②模型/比例/分辨率在项目策略内；超上限=回本地分镜设计变更
   G-REVIEW   ②本地/参数状态=放行值（默认「生成中」）或用户已批；--notion 时可读外部表
 """
 import argparse, hashlib, json, os, re, sys, time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-SECTIONS = ['【基础设定】', '【氛围与画质】', '【画面内容】', '【声音】']
+import bio_refs
+
+SECTIONS = (
+    ('【基础设定】',),
+    ('【氛围】', '【氛围与画质】'),
+    ('【导演时间线】', '【画面内容】'),
+    ('【声音】', '【声音设计】'),
+)
+LIVE_SECTIONS = (('【全局核心基础设定】',), ('【光线】',), ('【全局规格】', '本镜限制：'))
+INLINE_NODE = re.compile(r'\{\{node:(node_[A-Za-z0-9]+)\}\}')
 
 
 def norm(t):
@@ -210,6 +220,8 @@ def load_shot(cfg, shot):
     for p in re.split(r'(?=\n### 镜 ?\d+)', txt):
         m = re.match(r'\n?### 镜 ?(\d+)', p)
         if m and int(m.group(1)) == int(idx):
+            if '【全局核心基础设定】' in p:
+                return p[m.end():].split('\n', 1)[-1]
             i = max(p.find('【镜头】'), p.find('【基础设定】'))
             return p[i:] if i >= 0 else p
     raise SystemExit(f'找不到镜 {shot}')
@@ -254,6 +266,7 @@ def main():
     ap.add_argument('--notion', action='store_true',
                     help='启用 Notion 外部适配（注册表构建/内容列对账/状态读取）')
     ap.add_argument('--shot'); ap.add_argument('--prompt-file')
+    ap.add_argument('--matrix', help='G2 使用的逐镜矩阵 JSON，出片预检必填')
     ap.add_argument('--emit-prompt', help='从本地镜块逐字写出锁版 prompt（默认）；--notion 时改从外部内容列取')
     ap.add_argument('--ref-ids', default='', help='实际传给生成调用的资源 ID（逗号分隔）')
     ap.add_argument('--status', default='', help='放行状态（留空则读本地 gen_status.json；--notion 可读外部表）')
@@ -284,6 +297,8 @@ def main():
             print(f'✓ 提示词已从本地镜块逐字写出 → {a.emit_prompt}（sha={sha(seg)[:16]}…）')
         return
 
+    if not (a.shot and a.prompt_file and a.matrix):
+        ap.error('出片预检需要 --shot、--prompt-file 和 --matrix')
     fails = []
     seg = load_shot(cfg, a.shot)
     prompt = open(a.prompt_file, encoding='utf-8').read()
@@ -315,11 +330,29 @@ def main():
     # G-MODEL ②-长度
     if len(norm(seg)) > pol['prompt_limit']:
         fails.append(f'G-MODEL: 镜块 {len(seg)} 字超 {pol["prompt_limit"]} 上限——回本地分镜设计变更，禁止传输时压缩')
-    for s in SECTIONS:
-        if s not in prompt:
-            fails.append(f'G-VERBATIM: 缺{s}')
+    live_format = '【全局核心基础设定】' in prompt
+    for headings in LIVE_SECTIONS if live_format else SECTIONS:
+        if not any(heading in prompt for heading in headings):
+            fails.append(f'G-VERBATIM: 缺{" / ".join(headings)}')
 
     # G-REFBIND ③④
+    try:
+        with open(a.matrix, encoding='utf-8') as handle:
+            matrix = json.load(handle)
+        matching_shots = [shot for shot in matrix['shots'] if shot['id'] == a.shot]
+        if len(matching_shots) != 1:
+            raise ValueError(f'逐镜矩阵须恰有一条镜号 {a.shot}')
+        matrix_shot = matching_shots[0]
+        matrix_body = matrix_shot.get('full_text')
+        if not isinstance(matrix_body, str) or sha(matrix_body) != sha(seg):
+            raise ValueError(f'镜 {a.shot} 的矩阵正文与本地锁版不一致')
+        expected_chars = bio_refs.shot_characters(matrix_shot, matrix['cast'])
+        fails.extend(f'G-REFBIND: {problem}' for problem in
+                     bio_refs.check(cfg['root'], a.shot, expected_characters=expected_chars))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        fails.append(f'G-REFBIND: 无法从逐镜矩阵核验小传引用：{exc}')
+    if bio_refs.REF_PREFIX in prompt or bio_refs.REF_PREFIX in seg:
+        fails.append('G-REFBIND: 小传引用只能写进交付注记')
     reg_path = os.path.join(cfg['root'], 'asset_registry.json')
     if not os.path.isfile(reg_path):
         fails.append('G-REFBIND: 缺 asset_registry.json——先 --build-registry（本地）')
@@ -341,6 +374,15 @@ def main():
             pick = next((c for c in cands if c['file'].replace('.png', '').endswith(f'-{shot_size}')), None)
         pick = pick or next((c for c in cands if not c['state_keywords']), None) or cands[0]
         expected.append(pick)
+    for node_id in dict.fromkeys(INLINE_NODE.findall(seg)):
+        matches = [entry for entry in reg if entry.get('node_id') == node_id and entry.get('resource_id')]
+        resource_ids = {entry['resource_id'] for entry in matches}
+        if len(resource_ids) != 1:
+            fails.append(f'G-REFBIND: 节点 {node_id} 须在本地注册表对应唯一资源 ID')
+        else:
+            pick = matches[0]
+            if pick not in expected:
+                expected.append(pick)
     exp_ids = [e['resource_id'] for e in expected if e.get('resource_id')]
     if ref_ids:
         miss = [e['file'] for e in expected if e.get('resource_id') and e['resource_id'] not in ref_ids]

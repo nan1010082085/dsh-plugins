@@ -1,6 +1,6 @@
 # dsh-plugin-aigc-skill
 
-DSH 插件：**AIGC 漫剧创作技能套件**的分发载体。将 [aigc-suite-skills](https://github.com/nan1010082085/aigc-suite-skills) 的 18 个 skill、shared 规则词典与 tools 机器闸门原样打入 npm 包，在 DSH 设置面板中提供技能文档浏览、机器闸门状态与默认风格配置。
+DSH 插件：**AIGC 漫剧创作技能套件**的分发载体。将 [aigc-suite-skills](https://github.com/nan1010082085/aigc-suite-skills) 的 20 个 skill、shared 规则词典与 tools 机器闸门原样打入 npm 包，在 DSH 设置面板中提供技能文档浏览、机器闸门状态与默认风格配置。
 
 ## 边界（与其他分发渠道互不影响）
 
@@ -15,10 +15,14 @@ DSH 插件：**AIGC 漫剧创作技能套件**的分发载体。将 [aigc-suite-
 
 ## 功能
 
-- **技能文档浏览**：按流水线链路（剧本 → 素材 → 分镜 → 执行 → 质检 → 风格）分组展示 18 个 skill，点击查看 SKILL.md 全文
+- **技能文档浏览**：按流水线链路（剧本 → 素材 → 分镜 → 质检 → 执行 → 整集剪辑，另有风格组）分组展示 20 个 skill，点击查看 SKILL.md 全文
 - **机器闸门状态**：`tools/` 下 prompt_selfcheck（出片锁版机检硬停：≥1000 字 + 六类写作锚，exit≠0 禁止报价/跑）、pre_gen_gate（五闸预检，G5 本地项目源）、credit_gate（花钱门）、brand_scan（广告闸）等门禁脚本可用性一览
-- **规则词典**：`shared/` 23 份规则文档，含 `skill-load.md`（强制直载 SKILL.md，禁记忆/lessons 顶替）、`red-lines.md`（命令式红线，机检退出码为唯一停机条件）、`lessons-archive.md`（历史教训归档，仅 FAIL 后查），以及硬闸、运镜词典、提示词公式、风格库等
+- **规则词典**：`shared/` 共享规则文档，含 `skill-load.md`（强制直载 SKILL.md，禁记忆/lessons 顶替）、`red-lines.md`（命令式红线，机检退出码为唯一停机条件）、`lessons-archive.md`（历史教训归档，仅 FAIL 后查），以及硬闸、运镜词典、提示词公式、风格库等
 - **默认风格配置**：一部剧锁定 1 种风格 skill（style-*），配置走 API 持久化
+
+## 整集剪辑
+
+随包提供 `episode-editor`、剪辑 CLI 与 FFmpeg 渲染脚本。使用时需要宿主的 Python 3.10+ 和 FFmpeg/ffprobe 6.1+。[源仓库流程与时序图](https://github.com/nan1010082085/aigc-suite-skills/blob/main/docs/flow-map.md)
 
 ## 安装
 

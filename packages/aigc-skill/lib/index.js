@@ -2,7 +2,7 @@
  * dsh-plugin-aigc-skill
  *
  * AIGC 漫剧创作技能套件（aigc-suite-skills）的 DSH 分发载体：
- * 从源仓库一次性取材 skills/（18 个 skill）+ shared/（规则词典）+ tools/（机器闸门），
+ * 从源仓库一次性取材 skills/（20 个 skill）+ shared/（规则词典）+ tools/（机器闸门），
  * 原样打入 npm 包，运行时只读包内路径。
  *
  * 边界（强制）：
@@ -42,7 +42,7 @@ const Config = z.object({
 /* ───────────────────────── 技能元数据 ───────────────────────── */
 
 /** 流水线链路分组（2026-10-30 用户重排：剧本 → 素材 → 分镜）。 */
-const CATEGORY_ORDER = ["script", "asset", "storyboard", "execute", "qa", "style"];
+const CATEGORY_ORDER = ["script", "asset", "storyboard", "qa", "execute", "edit", "style"];
 const CATEGORY_OF = {
   "novel-to-drama": "script",
   "idea-to-drama": "script",
@@ -53,6 +53,7 @@ const CATEGORY_OF = {
   "video-producer": "execute",
   "shot-qa": "qa",
   "clip-review": "qa",
+  "episode-editor": "edit",
 };
 
 function categoryOf(skillName) {

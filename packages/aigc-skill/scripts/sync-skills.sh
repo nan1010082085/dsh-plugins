@@ -24,21 +24,30 @@ echo "[sync-skills] 目标包:   $PKG_DIR"
 
 # 1. skills/ 全量原样（SKILL.md + references/）
 rsync -a --delete \
+  --exclude '.DS_Store' \
   --exclude '__pycache__' \
   "$SRC/skills/" "$PKG_DIR/skills/"
 
 # 2. shared/ 规则词典全量
-rsync -a --delete "$SRC/shared/" "$PKG_DIR/shared/"
+rsync -a --delete --exclude .DS_Store "$SRC/shared/" "$PKG_DIR/shared/"
 
 # 3. tools/ 机器闸门（排除 WorkBuddy 打包专用脚本与 OCR 抽取工具，不公开分发）
 rsync -a --delete \
+  --exclude '.DS_Store' \
   --exclude '__pycache__' \
+  --exclude 'pre_gen_gate_config.json' \
   --exclude 'build_individual_experts.py' \
   --exclude 'build_platform_skill_packages.py' \
   --exclude 'fanqie_ocr.py' \
   --exclude 'build_ocr.sh' \
   --exclude 'ocr.swift' \
   "$SRC/tools/" "$PKG_DIR/tools/"
+
+# 4. 公开流程图与整集剪辑运行时
+mkdir -p "$PKG_DIR/docs" "$PKG_DIR/vendor/ffmpeg-skill"
+cp "$SRC/docs/flow-map.md" "$PKG_DIR/docs/flow-map.md"
+rsync -a --delete --exclude .DS_Store --exclude __pycache__ --exclude '*.pyc' \
+  "$SRC/vendor/ffmpeg-skill/" "$PKG_DIR/vendor/ffmpeg-skill/"
 
 echo "[sync-skills] 完成："
 echo "  skills: $(find "$PKG_DIR/skills" -name 'SKILL.md' | wc -l | tr -d ' ') 个"

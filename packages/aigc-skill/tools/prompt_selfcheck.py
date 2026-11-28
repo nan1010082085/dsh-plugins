@@ -34,11 +34,18 @@
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 import unicodedata
 from pathlib import Path
 from typing import List
+
+if __package__:
+    from . import bio_refs
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import bio_refs
 
 MIN_PROMPT_CHARS = 1000  # 每镜 ≥1000 字保底（2026-11-24 用户令；出视频锁版适用）
 MODES = ("image", "video")  # 仅区分适用规则，不做字数上限（上限=后端方言，见 backends.md）
@@ -78,6 +85,8 @@ def check(prompt: str, refs: List[str], mode: str = "video", duration: "float | 
     if mode not in MODES:
         raise ValueError(f"mode 仅支持 {MODES}，收到 {mode!r}")
     problems: List[str] = []
+    if bio_refs.REF_PREFIX in prompt:
+        problems.append("小传引用只能写进交付注记，不能混入提示词正文")
 
     # ① 长度：video ≥1000 字保底（2026-11-24）；无字数上限
     length = _prompt_length(prompt)
@@ -95,7 +104,7 @@ def check(prompt: str, refs: List[str], mode: str = "video", duration: "float | 
     # ③ 违禁词（拉丁词忽略大小写；4K/8K 按独立词+字母数字边界匹配——防色温「4800K」
     #    与 node ID 子串（实证 node_5298y8kbk7）误杀；画幅/分辨率语境的「16:9，4K」是
     #    分辨率声明不是废话词，跳过——语境含上一行（画幅标题与数值常分行写））
-    prev_line = ""
+    prev_line = lowered = ""
     for line in prompt.splitlines():
         lowered = line.lower()
         context = prev_line + " " + line
@@ -180,35 +189,33 @@ def check(prompt: str, refs: List[str], mode: str = "video", duration: "float | 
 
 
 def main(argv: List[str]) -> int:
-    args = argv[1:]
-    mode = "video"
-    duration: "float | None" = None
-    while args and args[0] in ("--mode", "--duration"):
-        if args[0] == "--mode":
-            if len(args) < 2:
-                print("用法: python3 tools/prompt_selfcheck.py [--mode image|video] [--duration 秒] <prompt_file> [ref ...]", file=sys.stderr)
-                return 2
-            mode = args[1]
-            args = args[2:]
-        else:
-            if len(args) < 2:
-                print("用法: python3 tools/prompt_selfcheck.py [--mode image|video] [--duration 秒] <prompt_file> [ref ...]", file=sys.stderr)
-                return 2
-            try:
-                duration = float(args[1])
-            except ValueError:
-                print("--duration 需要数值（秒）", file=sys.stderr)
-                return 2
-            args = args[2:]
-    if not args:
-        print("用法: python3 tools/prompt_selfcheck.py [--mode image|video] [--duration 秒] <prompt_file> [ref ...]", file=sys.stderr)
-        return 2
-    prompt = Path(args[0]).read_text(encoding="utf-8").strip()
+    parser = argparse.ArgumentParser(description="提示词合规预检")
+    parser.add_argument("--mode", choices=MODES, default="video")
+    parser.add_argument("--duration", type=float)
+    parser.add_argument("--project-root", type=Path)
+    parser.add_argument("--bio-id", help="待核验小传注记的资产编号")
+    parser.add_argument("--bio-character", action="append", default=[],
+                        help="该资产的关联角色，可重复")
+    parser.add_argument("--bio-unowned", action="store_true", help="声明通用道具无关联角色")
+    parser.add_argument("prompt_file", type=Path)
+    parser.add_argument("refs", nargs="*")
+    args = parser.parse_args(argv[1:])
+    if args.bio_id or args.project_root or args.bio_character or args.bio_unowned:
+        if not (args.mode == "image" and args.bio_id and args.project_root):
+            parser.error("出图小传校验需要 --mode image、--project-root 和 --bio-id")
+        if bool(args.bio_character) == args.bio_unowned:
+            parser.error("请填写 --bio-character，或用 --bio-unowned 声明通用道具")
+        if args.bio_unowned and args.bio_id.startswith("CHAR-"):
+            parser.error("人物资产必须填写 --bio-character")
     try:
-        problems = check(prompt, args[1:], mode=mode, duration=duration)
-    except ValueError as exc:
+        prompt = args.prompt_file.read_text(encoding="utf-8").strip()
+    except (OSError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
+    problems = check(prompt, args.refs, mode=args.mode, duration=args.duration)
+    if args.bio_id:
+        problems.extend(bio_refs.check(args.project_root, args.bio_id,
+                                       expected_characters=args.bio_character))
     for problem in problems:
         print(problem)
     return 1 if problems else 0

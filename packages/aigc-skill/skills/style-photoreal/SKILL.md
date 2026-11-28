@@ -16,7 +16,7 @@ description: 写实摄影风格段出图/出片专用 skill——为剧本/分�
 ## 流程
 
 1. **确认风格锁**：一部剧只锁 1 种风格，全剧不换（与 `shared/director-styles.md` 全剧基调对齐）；先定调性（商业精致 / 80s 复古 / 2000s 卡片机 / 纪实粗糙）
-2. **取风格段**：从 `references/style-profile.md` 取「风格锁模板」（中/英各一版）+「高效组合」四件套词组，组装风格段
+2. **取风格段**：现代都市题材未指定时，直接用风格档的「真人实拍质感」默认档。其他写实摄影需求，从 `references/style-profile.md` 取「风格锁模板」（中/英各一版）+「高效组合」四件套词组，组装风格段
 3. **按后端调方言**：画质词/负面词按 `shared/backends.md` 与 style-profile「负面词与画质词策略」分流——删 masterpiece/8k/RAW，换机型镜头胶片词；MJ 加 `--style raw`
 4. **总装**：风格段嵌入五段式组装（`shared/prompt-formula.md` §四），与人物锚点段、场景锚点段拼接
 5. **翻车点自检**：对照 style-profile「翻车点与对策」逐条过，重点查 quality soup 与手部/皮肤缺陷

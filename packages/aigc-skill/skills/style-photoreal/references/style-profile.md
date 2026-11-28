@@ -1,6 +1,6 @@
 # style-photoreal 风格档案（写实摄影）
 
-> 依据：`docs/superpowers/reports/2026-10-27-prompt-optimization-research.md` §4-5、§3（BFL 官方 + imagetoprompt）+ `shared/style-library.md` 通用纪律。未查证处标【推测】。
+> 依据：`docs/_local/superpowers/reports/2026-10-27-prompt-optimization-research.md` §4-5、§3（BFL 官方 + imagetoprompt）+ `shared/style-library.md` 通用纪律。未查证处标【推测】。
 
 ## 风格定位
 
@@ -28,6 +28,28 @@
 
 **英文版**：
 Photorealistic portrait of [subject], shot on Canon EOS R5, 85mm f/1.4, shallow depth of field with bokeh, [light source: golden hour window light / softbox / overcast diffusion — position + type + color temperature + time of day], natural skin texture, slight film grain, Kodak Portra 400 colors. Real photographic look, no illustration or cartoon feel.
+
+## 真人实拍质感（都市漫剧默认档，2026-11-29 用户定）
+
+> **全套默认风格**（都市/职场/言情/悬疑等现代题材未指定时用本档）。与上方「机型+镜头四件套」写实摄影模板同族——本档=轻度美型真人质感，**不堆机型参数**；结构=质感基调短语 + 四件材质锚 + 排除段禁令（与用户定稿范本同构，范本全文见 `../../character-studio/references/gold-standard-prompt.md`）。
+
+质感基调（填骨架开篇〔风格句〕槽位，全剧一字不差复用）：
+
+```
+真人实拍质感
+```
+
+材质锚（填「七视图设定板：」后槽位；布/金属两件按角色实际面料与饰品微调）：
+
+```
+皮肤真实细腻、自然通透，发丝根根分明有真实光泽，布料真实柔和明暗与光泽，金属饰品细腻高光
+```
+
+排除段风格方向禁令（进【排除】段收尾，不进风格句）：
+
+```
+不要大眼动漫脸，不要三渲二动画电影质感，不要赛璐璐平涂粗描边
+```
 
 ## 光影/运镜偏好
 

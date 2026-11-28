@@ -1,6 +1,6 @@
 # style-cyberpunk 风格档案（赛博朋克）
 
-> 依据：`docs/superpowers/reports/2026-10-27-prompt-optimization-research.md` §4-4、§3、§2 + `shared/style-library.md` 通用纪律。未查证处标【推测】。
+> 依据：`docs/_local/superpowers/reports/2026-10-27-prompt-optimization-research.md` §4-4、§3、§2 + `shared/style-library.md` 通用纪律。未查证处标【推测】。
 
 ## 风格定位
 
