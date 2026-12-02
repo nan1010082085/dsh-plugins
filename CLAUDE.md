@@ -82,7 +82,8 @@ dsh-plugins/
 ├── packages/
 │   ├── ima-sync/          # IMA 同步插件
 │   ├── chat-sync/         # 对话同步插件
-│   └── mcp-sync/          # MCP 配置同步插件
+│   ├── mcp-sync/          # MCP 配置同步插件
+│   └── vault-sync/        # Vault 文档同步插件（对话工具+Web 设置页）
 ├── scripts/
 │   └── sync-repos.sh      # 同步到独立 repo 脚本
 ├── package.json           # 根目录，private: true，不发布
