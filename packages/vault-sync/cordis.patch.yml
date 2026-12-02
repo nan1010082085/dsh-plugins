@@ -1,0 +1,13 @@
+# dsh-vault-sync bundle patch: register the vault-sync plugin.
+#
+# 对话工具 vault_sync_check / vault_sync_apply + Web 设置页。
+# 根目录默认读 ~/.config/vault-sync/config.json，profile 可在此覆盖。
+
+- insert:
+    - id: vault-sync
+      name: 'dsh-vault-sync'
+      config:
+        enabled: true
+        workRoot: ''
+        vaultRoot: ''
+        exclude: []

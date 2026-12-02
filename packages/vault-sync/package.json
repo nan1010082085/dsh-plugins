@@ -1,0 +1,45 @@
+{
+  "name": "dsh-vault-sync",
+  "version": "0.1.0",
+  "description": "DSH plugin: sync local project documentation into an Obsidian Vault — dialog tools vault_sync_check/vault_sync_apply and a Web settings page",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "obsidian",
+    "vault",
+    "documentation",
+    "symlink"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.0",
+    "vault-sync-relay": "^0.1.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ],
+      "platform": "web"
+    }
+  }
+}
