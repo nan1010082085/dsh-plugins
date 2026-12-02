@@ -65,7 +65,7 @@ export function apply(ctx, config) {
     name: "vault_sync_apply",
     description:
       "把本地项目文档同步进 Vault（写操作）：创建缺失主页与软链接、更新主页托管段、标记废弃清单。" +
-      "永不删除任何文件；有冲突的项目整体跳过。必须显式给出 project=项目名 或 all=true（不接受省略）。" +
+      "永不删除用户文档与链接（仅清理自身崩溃残留的 .index.md.*.tmp）；有冲突的项目整体跳过。必须显式给出 project=项目名 或 all=true（不接受省略）。" +
       "典型问题：「把这个项目同步到 Vault」「同步全部项目」。",
     parameters: {
       project: { type: "string", description: "工作区一级目录名（与 all 二选一）" },

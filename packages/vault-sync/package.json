@@ -1,6 +1,6 @@
 {
   "name": "dsh-vault-sync",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DSH plugin: sync local project documentation into an Obsidian Vault — dialog tools vault_sync_check/vault_sync_apply and a Web settings page",
   "type": "module",
   "main": "lib/index.js",
